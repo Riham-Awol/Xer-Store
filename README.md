@@ -1,5 +1,14 @@
+<div align="center">
+
 # Xer Store
 
+**Multi-store marketplace for resellers who bring products from Shein, Amazon and more, and sell them locally.**
+
+![Node.js](https://img.shields.io/badge/Node.js-339933?style=flat-square&logo=nodedotjs&logoColor=white) ![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?style=flat-square&logo=javascript&logoColor=white) ![Cloudflare Workers](https://img.shields.io/badge/Cloudflare_Workers-F38020?style=flat-square&logo=cloudflare&logoColor=white) ![Docker](https://img.shields.io/badge/Docker-2496ED?style=flat-square&logo=docker&logoColor=white)
+
+</div>
+
+---
 A multi-store marketplace for resellers who bring products from **Shein**, **Amazon** and other places and sell them locally.
 
 - **Sellers** create an account, open their own store (name, logo, phone/WhatsApp, city, social link, color) and post products.
