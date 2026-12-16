@@ -50,6 +50,32 @@ After that, every change merged into `main` goes live automatically. Your data s
 npx wrangler d1 export xer-store --remote --output backup.sql
 ```
 
+## Sample data
+
+A new site with no stores yet fills itself with sample data, both on your computer and on Cloudflare. The data is in `src/demo-data.js`:
+
+- **5 stores** in Addis Ababa, Adama, Dire Dawa and Bahir Dar: fashion, tech, kids, menswear and beauty.
+- **48 products** with photos (from Unsplash) and prices in ETB. The mix covers available now, by order, discounted and sold out.
+- **10 orders** in every status. To try tracking, use code `XS-DEMO01` with phone `0922000001` (or `XS-DEMO02`…`XS-DEMO10` with `0922000002`…`0922000010`).
+
+| Seller | Store | Email |
+|--------|-------|-------|
+| Sara | Sara Style House | `demo@xer.store` |
+| Yonas | Yonas Tech Imports | `yonas@xer.store` |
+| Hana | Little Ones Corner | `hana@xer.store` |
+| Abel | Abel Menswear & Sport | `abel@xer.store` |
+| Meron | Glow Beauty Bar | `meron@xer.store` |
+
+Every demo seller's password is `demo1234`. The sample data is added only when the site has **no stores at all**, so it never mixes with real stores.
+
+**Before you launch for real**, set `"SEED_DEMO": "false"` in `wrangler.jsonc`. Then remove the demo data in the Cloudflare dashboard (**D1 → xer-store → Console**):
+
+```sql
+DELETE FROM users WHERE email LIKE '%@xer.store';
+```
+
+This also removes their stores, products and orders.
+
 ## Run it on your computer
 
 Requires **Node.js 22.13 or newer**.
@@ -62,7 +88,7 @@ npm install
 npm start
 ```
 
-Open http://localhost:3000. On the first run the app adds 3 demo stores with products. To log in as a demo seller, use `demo@xer.store` / `demo1234`. Other demo sellers are `yonas@xer.store` and `hana@xer.store`, with the same password.
+Open http://localhost:3000. On the first run the app adds sample data (see [Sample data](#sample-data)).
 
 To run the Cloudflare version locally, with a local copy of the D1 database:
 
@@ -75,7 +101,8 @@ npm run cf:dev
 | Variable    | Default    | What it does                                        |
 |-------------|------------|-----------------------------------------------------|
 | `PORT`      | `3000`     | Port to listen on                                   |
-| `CURRENCY`  | `$`        | Currency shown on prices, e.g. `ETB` or `Br`        |
+| `CURRENCY`  | `ETB`      | Currency shown on prices, e.g. `ETB` or `Br`        |
+| `SEED_DEMO` | `true`     | `false` starts with an empty site (no sample data)  |
 | `SITE_NAME` | `Xer Store`| Shop name                                           |
 | `DATA_DIR`  | `./data`   | Where the database is stored                        |
 | `SEED_DEMO` | `true`     | Set to `false` to start with an empty marketplace   |

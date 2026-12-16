@@ -7,8 +7,8 @@ import path from 'node:path';
 import { createApp } from '../src/app.js';
 import { openNodeDb } from '../src/db-node.js';
 
-// Set TEST_BASE_URL (e.g. http://127.0.0.1:8787 from `npm run cf:dev` on a fresh
-// database) to run the same tests against the Cloudflare Workers version.
+// Set TEST_BASE_URL (e.g. http://127.0.0.1:8787 from `npx wrangler dev --var SEED_DEMO:false`
+// on a fresh database) to run the same tests against the Cloudflare Workers version.
 const REMOTE = process.env.TEST_BASE_URL;
 const dataDir = REMOTE ? null : fs.mkdtempSync(path.join(os.tmpdir(), 'xer-store-test-'));
 const db = REMOTE ? null : openNodeDb(dataDir);
@@ -175,4 +175,24 @@ test('two buyers racing for the last item: only one order succeeds', async () =>
 
 test('stock can never go negative, even with a direct update', { skip: !!REMOTE }, async () => {
   await assert.rejects(db.run('UPDATE products SET quantity = -1 WHERE id = 1'), /OUT_OF_STOCK/);
+});
+
+test('demo data seeds stores, products with photos, and trackable orders', { skip: !!REMOTE }, async () => {
+  const { seedDemo, DEMO_STORES, DEMO_ORDERS } = await import('../src/demo-data.js');
+  const demoDir = fs.mkdtempSync(path.join(os.tmpdir(), 'xer-store-demo-'));
+  try {
+    const demoDb = openNodeDb(demoDir);
+    assert.equal(await seedDemo(demoDb), true);
+    assert.equal(await seedDemo(demoDb), false, 'seeds only once');
+    const stores = await demoDb.get('SELECT COUNT(*) AS n FROM stores');
+    assert.equal(stores.n, DEMO_STORES.length);
+    const noPhoto = await demoDb.get("SELECT COUNT(*) AS n FROM products WHERE image = ''");
+    assert.equal(noPhoto.n, 0);
+    const orders = await demoDb.get('SELECT COUNT(*) AS n FROM orders');
+    assert.equal(orders.n, DEMO_ORDERS.length);
+    const orphanItems = await demoDb.get('SELECT COUNT(*) AS n FROM order_items WHERE product_id IS NULL');
+    assert.equal(orphanItems.n, 0);
+  } finally {
+    fs.rmSync(demoDir, { recursive: true, force: true });
+  }
 });
