@@ -182,10 +182,13 @@ test('demo data seeds stores, products with photos, and trackable orders', { ski
   const demoDir = fs.mkdtempSync(path.join(os.tmpdir(), 'xer-store-demo-'));
   try {
     const demoDb = openNodeDb(demoDir);
+    // Sample data is added next to a real store that already exists.
+    await demoDb.run("INSERT INTO users (name, email, password_hash) VALUES ('Real', 'real@example.com', 'x')");
+    await demoDb.run("INSERT INTO stores (owner_id, name, slug) VALUES (1, 'Real Shop', 'real-shop')");
     assert.equal(await seedDemo(demoDb), true);
     assert.equal(await seedDemo(demoDb), false, 'seeds only once');
     const stores = await demoDb.get('SELECT COUNT(*) AS n FROM stores');
-    assert.equal(stores.n, DEMO_STORES.length);
+    assert.equal(stores.n, DEMO_STORES.length + 1);
     const noPhoto = await demoDb.get("SELECT COUNT(*) AS n FROM products WHERE image = ''");
     assert.equal(noPhoto.n, 0);
     const orders = await demoDb.get('SELECT COUNT(*) AS n FROM orders');

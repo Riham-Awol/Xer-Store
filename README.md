@@ -52,7 +52,7 @@ npx wrangler d1 export xer-store --remote --output backup.sql
 
 ## Sample data
 
-A new site with no stores yet fills itself with sample data, both on your computer and on Cloudflare. The data is in `src/demo-data.js`:
+The site adds sample data once, next to any real stores, both on your computer and on Cloudflare. The data is in `src/demo-data.js`:
 
 - **5 stores** in Addis Ababa, Adama, Dire Dawa and Bahir Dar: fashion, tech, kids, menswear and beauty.
 - **48 products** with photos (from Unsplash) and prices in ETB. The mix covers available now, by order, discounted and sold out.
@@ -66,7 +66,7 @@ A new site with no stores yet fills itself with sample data, both on your comput
 | Abel | Abel Menswear & Sport | `abel@xer.store` |
 | Meron | Glow Beauty Bar | `meron@xer.store` |
 
-Every demo seller's password is `demo1234`. The sample data is added only when the site has **no stores at all**, so it never mixes with real stores.
+Every demo seller's password is `demo1234`. Real stores are never changed. The sample data is added only if none of the demo sellers exist yet.
 
 **Before you launch for real**, set `"SEED_DEMO": "false"` in `wrangler.jsonc`. Then remove the demo data in the Cloudflare dashboard (**D1 → xer-store → Console**):
 
@@ -74,7 +74,7 @@ Every demo seller's password is `demo1234`. The sample data is added only when t
 DELETE FROM users WHERE email LIKE '%@xer.store';
 ```
 
-This also removes their stores, products and orders.
+This also removes their stores, products and orders. Set `SEED_DEMO` to `"false"` first, or the next restart adds the sample data again.
 
 ## Run it on your computer
 

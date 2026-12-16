@@ -17,7 +17,7 @@ const app = createApp({
 app.listen(3000);
 const handler = httpServerHandler({ port: 3000 });
 
-// On the first request: create the tables, then add the demo stores if the site has none.
+// On the first request: create the tables, then add the demo stores if they aren't there yet.
 // Set SEED_DEMO to "false" in wrangler.jsonc to start with an empty site.
 async function setup() {
   await ensureSchema(db, schemaSql);

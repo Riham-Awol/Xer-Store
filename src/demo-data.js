@@ -1,5 +1,6 @@
 // Sample stores, products and orders, so a fresh site has something to show.
-// Used by both the Node.js server and Cloudflare Workers. Runs only when there are no stores yet.
+// Used by both the Node.js server and Cloudflare Workers. Added once: it is skipped when the demo
+// sellers already exist (or were deleted on purpose, see SEED_DEMO), and it never touches real stores.
 // Every demo seller logs in with the password "demo1234".
 // Prices are in Ethiopian birr (ETB). Photos come from Unsplash (free to use).
 import { hashPassword } from './passwords.js';
@@ -116,9 +117,17 @@ export const DEMO_ORDERS = [
     [['Vitamin C Face Serum', 1, ''], ['Volume Mascara', 2, '']]],
 ];
 
-/** Adds the demo stores, products and orders if the site has no stores yet. Returns true if it did. */
+/** Adds the demo stores, products and orders unless they are already there. Returns true if it did. */
 export async function seedDemo(db) {
-  if ((await db.get('SELECT COUNT(*) AS n FROM stores')).n > 0) return false;
+  const emails = DEMO_STORES.map((s) => s.user[1]);
+  const slugs = DEMO_STORES.map((s) => s.store[1]);
+  const marks = (list) => list.map(() => '?').join(', ');
+  const taken = await db.get(
+    `SELECT (SELECT COUNT(*) FROM users WHERE email IN (${marks(emails)}))
+          + (SELECT COUNT(*) FROM stores WHERE slug IN (${marks(slugs)})) AS n`,
+    ...emails, ...slugs
+  );
+  if (taken.n > 0) return false;
   // One hash for all demo sellers keeps the first request on Cloudflare fast.
   const passwordHash = await hashPassword(DEMO_PASSWORD);
   const statements = [];
