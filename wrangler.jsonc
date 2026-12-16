@@ -23,7 +23,10 @@
 
   "vars": {
     "CURRENCY": "ETB",
-    "SITE_NAME": "Xer Store"
+    "SITE_NAME": "Xer Store",
+    // "true": the site gets 5 demo stores with products and orders (once, next to any real stores).
+    // Demo sellers log in with demo1234. Set to "false" before you launch for real.
+    "SEED_DEMO": "true"
   },
 
   "observability": { "enabled": true }
